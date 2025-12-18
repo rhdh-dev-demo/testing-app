@@ -1,0 +1,94 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: testing-app
+  description: A Node.js application
+  annotations:
+    # TechDocs - Documentation as code
+    backstage.io/techdocs-ref: dir:.
+
+    # GitHub - PRs, Issues, Actions
+    github.com/project-slug: rhdh-dev-demo/testing-app
+    
+    # ArgoCD - Deployment status
+    argocd/app-selector: rhdh-demo/application=testing-app
+    
+    # Kubernetes Topology - Pods, logs
+    backstage.io/kubernetes-id: testing-app
+    
+    # Tekton - Pipeline runs
+    tekton.dev/pipeline: testing-app-build
+    tekton.dev/cicd: 'true'
+    
+    # Quay - Image security (if using Quay)
+    quay.io/repository-slug: karthik_jk/testing-app
+  labels:
+    app.kubernetes.io/name: testing-app
+    app.kubernetes.io/part-of: testing-app-system
+  tags:
+    - nodejs
+    - tekton
+    - argocd
+    - gitops
+  links:
+    - url: https://github.com/rhdh-dev-demo/testing-app
+      title: Source Code
+      icon: github
+    - url: https://github.com/rhdh-dev-demo/testing-app-gitops
+      title: GitOps Repository
+      icon: github
+    - url: https://openshift-gitops-server-openshift-gitops.apps.rosa.v99oz-jpsjt-27m.esxt.p3.openshiftapps.com/applications/testing-app-dev
+      title: ArgoCD - DEV
+      icon: dashboard
+    - url: https://openshift-gitops-server-openshift-gitops.apps.rosa.v99oz-jpsjt-27m.esxt.p3.openshiftapps.com/applications/testing-app-staging
+      title: ArgoCD - Staging
+      icon: dashboard
+    - url: https://openshift-gitops-server-openshift-gitops.apps.rosa.v99oz-jpsjt-27m.esxt.p3.openshiftapps.com/applications/testing-app-prod
+      title: ArgoCD - PROD
+      icon: dashboard
+    - url: https://console-openshift-console.apps.rosa.v99oz-jpsjt-27m.esxt.p3.openshiftapps.com/k8s/ns/testing-app-dev/deployments
+      title: OpenShift Console - DEV
+      icon: web
+    - url: https://console-openshift-console.apps.rosa.v99oz-jpsjt-27m.esxt.p3.openshiftapps.com/k8s/ns/testing-app-prod/deployments
+      title: OpenShift Console - PROD
+      icon: web
+    - url: https://quay.io/karthik_jk/testing-app
+      title: Container Image
+      icon: docker
+spec:
+  type: service
+  lifecycle: production
+  owner: group:default/ui-team
+  system: testing-app-system
+  providesApis:
+    - testing-app-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: testing-app-system
+  description: System for testing-app application
+  tags:
+    - nodejs
+spec:
+  owner: group:default/ui-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: testing-app-api
+  description: REST API for testing-app
+  tags:
+    - rest
+    - openapi
+  links:
+    - url: https://testing-app-testing-app-dev.apps.rosa.v99oz-jpsjt-27m.esxt.p3.openshiftapps.com/health
+      title: Health Endpoint (DEV)
+      icon: web
+spec:
+  type: openapi
+  lifecycle: production
+  owner: group:default/ui-team
+  system: testing-app-system
+  definition:
+    $text: ./api/openapi.yaml
